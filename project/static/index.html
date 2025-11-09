@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>AI Chat Assistant</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      margin: 20px;
+    }
+
+    input {
+      width: 70%;
+      padding: 10px;
+      margin: 10px 0;
+    }
+
+    button {
+      padding: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>AI Chat Assistant</h1>
+  <div id="chat-box"></div>
+  <input type="text" id="user-input" placeholder="Type a message...." />
+  <button onclick="sendMessage()">Send</button>
+
+  <script>
+    async function sendMessage() {
+      const inputField = document.getElementById("user-input");
+      const chatBox = document.getElementById("chat-box");
+      const userMessage = inputField.value.trim();
+      if (!userMessage) return;
+
+      chatBox.innerHTML += `<p><strong>You:</strong> ${userMessage}</p>`;
+      inputField.value = "";
+
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: userMessage })
+        });
+
+        const data = await response.json();
+        chatBox.innerHTML += `<p><strong>AI:</strong> ${data.response}</p>`;
+      } catch (err) {
+        chatBox.innerHTML += `<p><strong>AI:</strong> Error: ${err.message}</p>`;
+      }
+    }
+  </script>
+</body>
+
+</html>
